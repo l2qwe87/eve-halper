@@ -1,0 +1,96 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="EveHalper.Host.MainWindow"
+        Title="EVE Helper"
+        Width="460"
+        Height="760"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="16" RowDefinitions="Auto,Auto,*,Auto,*,Auto">
+        <Button x:Name="RefreshButton"
+                Content="Найти окна EVE Online"
+                HorizontalAlignment="Stretch"
+                Click="OnRefreshClick" />
+
+        <TextBlock x:Name="StatusText"
+                   Grid.Row="1"
+                   Margin="0,12,0,0"
+                   TextWrapping="Wrap"
+                   Foreground="Gray"
+                   Text="Нажмите кнопку, чтобы найти запущенные клиенты." />
+
+        <DockPanel Grid.Row="2" Margin="0,12,0,0">
+            <TextBlock DockPanel.Dock="Top"
+                       Margin="0,0,0,6"
+                       FontWeight="SemiBold"
+                       Text="Персонажи" />
+            <ListBox x:Name="CharactersList">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <CheckBox Content="{Binding Name}"
+                                  IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <StackPanel Grid.Row="3" Margin="0,16,0,0" Spacing="8">
+            <TextBlock FontWeight="SemiBold" Text="Новый сценарий" />
+            <TextBox x:Name="ScenarioNameBox" Watermark="Название сценария" />
+            <TextBox x:Name="ScenarioKeysBox" Watermark="Клавиши, например: F1 F2 Alt-F3 Ctrl-F4" />
+            <TextBlock FontSize="11"
+                       Foreground="Gray"
+                       TextWrapping="Wrap"
+                       Text="Допустимые клавиши: F1-F8, Alt-F1..Alt-F8, Ctrl-F1..Ctrl-F8. Указывайте через пробел." />
+            <Button x:Name="AddScenarioButton"
+                    Content="Добавить сценарий"
+                    HorizontalAlignment="Stretch"
+                    Click="OnAddScenarioClick" />
+            <Button x:Name="CancelEditButton"
+                    Content="Отмена редактирования"
+                    HorizontalAlignment="Stretch"
+                    IsVisible="False"
+                    Click="OnCancelEditClick" />
+        </StackPanel>
+
+        <DockPanel Grid.Row="4" Margin="0,16,0,0">
+            <TextBlock DockPanel.Dock="Top"
+                       Margin="0,0,0,6"
+                       FontWeight="SemiBold"
+                       Text="Сценарии" />
+            <StackPanel DockPanel.Dock="Bottom"
+                        Margin="0,8,0,0"
+                        Spacing="8">
+                <Grid ColumnDefinitions="*,*">
+                    <Button Content="Редактировать"
+                            HorizontalAlignment="Stretch"
+                            Click="OnEditScenarioClick" />
+                    <Button Grid.Column="1"
+                            Margin="8,0,0,0"
+                            Content="Удалить"
+                            HorizontalAlignment="Stretch"
+                            Click="OnDeleteScenarioClick" />
+                </Grid>
+                <Button x:Name="RunButton"
+                        Content="Запустить выбранный сценарий"
+                        HorizontalAlignment="Stretch"
+                        Click="OnRunScenarioClick" />
+            </StackPanel>
+            <ListBox x:Name="ScenariosList">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <TextBlock FontWeight="SemiBold" Text="{Binding Name}" />
+                            <TextBlock FontSize="11" Foreground="Gray" Text="{Binding KeysText}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <TextBlock x:Name="ScenarioStatusText"
+                   Grid.Row="5"
+                   Margin="0,8,0,0"
+                   TextWrapping="Wrap"
+                   Foreground="Gray" />
+    </Grid>
+</Window>

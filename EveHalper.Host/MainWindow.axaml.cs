@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 
 namespace EveHalper.Host;
 
@@ -12,16 +13,36 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<Scenario> _scenarios = new();
     private Scenario? _editingScenario;
     private OverlayWindow? _overlay;
+    private SettingsWindow? _settingsWindow;
     private bool _isRunning;
+    private double _mainScale = 1.0;
 
     public event Action<string>? ScenarioStatusChanged;
 
     public MainWindow()
     {
         InitializeComponent();
+        bool hasSavedPlacement = WindowStateStore.Apply(
+            this,
+            WindowStateStore.Main,
+            AppSettingsStore.MainScale,
+            baseWidth: 460,
+            baseHeight: 760);
+        ApplyMainScale(AppSettingsStore.MainScale, resizeWindow: !hasSavedPlacement);
         CharactersList.ItemsSource = _characters;
         ScenariosList.ItemsSource = _scenarios;
         LoadScenarios();
+    }
+
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        if (_overlay is not null)
+        {
+            WindowStateStore.SaveOverlay(_overlay, _overlay.Scale);
+        }
+
+        WindowStateStore.SaveMain(this, _mainScale);
+        base.OnClosing(e);
     }
 
     private void LoadScenarios()
@@ -221,6 +242,52 @@ public partial class MainWindow : Window
     {
         ScenarioStatusText.Text = text;
         ScenarioStatusChanged?.Invoke(text);
+    }
+
+    private void ApplyMainScale(double scale, bool resizeWindow = true)
+    {
+        if (resizeWindow && _mainScale > 0)
+        {
+            double ratio = scale / _mainScale;
+            if (Math.Abs(ratio - 1.0) > 0.0001)
+            {
+                Width = Math.Max(120, Width * ratio);
+                Height = Math.Max(80, Height * ratio);
+            }
+        }
+
+        _mainScale = scale;
+        ScaleHost.LayoutTransform = new ScaleTransform(scale, scale);
+    }
+
+    private void OnOpenSettingsClick(object? sender, RoutedEventArgs e)
+    {
+        if (_settingsWindow is not null)
+        {
+            _settingsWindow.Activate();
+            return;
+        }
+
+        _settingsWindow = new SettingsWindow(
+            AppSettingsStore.MainScale,
+            AppSettingsStore.OverlayScale,
+            OnMainScaleChanged,
+            OnOverlayScaleChanged);
+
+        _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+        _settingsWindow.Show(this);
+    }
+
+    private void OnMainScaleChanged(double scale)
+    {
+        AppSettingsStore.SetMainScale(scale);
+        ApplyMainScale(scale);
+    }
+
+    private void OnOverlayScaleChanged(double scale)
+    {
+        AppSettingsStore.SetOverlayScale(scale);
+        _overlay?.ApplyScale(scale);
     }
 
     private void OnOpenOverlayClick(object? sender, RoutedEventArgs e)

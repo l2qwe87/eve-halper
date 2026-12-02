@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Threading;
 
 namespace EveHalper.Host;
@@ -29,8 +30,10 @@ public partial class OverlayWindow : Window
 
     private readonly Func<Scenario, Task> _runScenario;
     private readonly DispatcherTimer _foregroundTimer;
+    private readonly bool _hasSavedPlacement;
     private IntPtr _hwnd;
     private IntPtr _lastForeground;
+    private double _overlayScale = 1.0;
 
     public OverlayWindow()
         : this(new ObservableCollection<Scenario>(), static _ => Task.CompletedTask)
@@ -40,6 +43,13 @@ public partial class OverlayWindow : Window
     public OverlayWindow(ObservableCollection<Scenario> scenarios, Func<Scenario, Task> runScenario)
     {
         InitializeComponent();
+        _hasSavedPlacement = WindowStateStore.Apply(
+            this,
+            WindowStateStore.Overlay,
+            AppSettingsStore.OverlayScale,
+            baseWidth: 320,
+            baseHeight: 480);
+        ApplyScale(AppSettingsStore.OverlayScale, resizeWindow: !_hasSavedPlacement);
         _runScenario = runScenario;
         ScenarioButtons.ItemsSource = scenarios;
 
@@ -48,6 +58,26 @@ public partial class OverlayWindow : Window
     }
 
     public void SetStatus(string text) => StatusText.Text = text;
+
+    public double Scale => _overlayScale;
+
+    public void ApplyScale(double scale) => ApplyScale(scale, resizeWindow: true);
+
+    private void ApplyScale(double scale, bool resizeWindow)
+    {
+        if (resizeWindow && _overlayScale > 0)
+        {
+            double ratio = scale / _overlayScale;
+            if (Math.Abs(ratio - 1.0) > 0.0001)
+            {
+                Width = Math.Max(80, Width * ratio);
+                Height = Math.Max(60, Height * ratio);
+            }
+        }
+
+        _overlayScale = scale;
+        ScaleHost.LayoutTransform = new ScaleTransform(scale, scale);
+    }
 
     protected override void OnOpened(EventArgs e)
     {
@@ -59,9 +89,17 @@ public partial class OverlayWindow : Window
             ApplyNoActivate();
         }
 
-        PositionNearRight();
+        if (!_hasSavedPlacement)
+            PositionNearRight();
+
         RememberForeground();
         _foregroundTimer.Start();
+    }
+
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        WindowStateStore.SaveOverlay(this, _overlayScale);
+        base.OnClosing(e);
     }
 
     protected override void OnClosed(EventArgs e)

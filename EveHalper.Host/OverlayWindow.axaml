@@ -9,7 +9,9 @@
         ShowInTaskbar="False"
         WindowStartupLocation="Manual"
         Background="#DD1E1E1E">
-    <Grid Margin="12" RowDefinitions="Auto,*,Auto">
+    <LayoutTransformControl x:Name="ScaleHost">
+        <Border Padding="12">
+        <Grid RowDefinitions="Auto,*,Auto">
         <TextBlock Text="Сценарии"
                    FontSize="16"
                    FontWeight="SemiBold" />
@@ -40,4 +42,6 @@
                        Text="Выберите сценарий." />
         </Border>
     </Grid>
+        </Border>
+    </LayoutTransformControl>
 </Window>

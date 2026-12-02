@@ -119,17 +119,32 @@ public static class KeySender
         }
     }
 
-    public static void SendSequence(IntPtr hwnd, IReadOnlyList<EveKey> keys, Action<int, EveKey>? onKey = null)
+    public static void SendSequence(
+        IntPtr hwnd,
+        IReadOnlyList<EveKey> keys,
+        Action<int, EveKey>? onKey = null,
+        int minDelayMs = 150,
+        int maxDelayMs = 450)
     {
         for (int i = 0; i < keys.Count; i++)
         {
             onKey?.Invoke(i, keys[i]);
             SendBackground(hwnd, keys[i]);
 
-            // Пауза между нажатиями внутри сценария: 300-900 мс.
             if (i < keys.Count - 1)
-                Thread.Sleep(Random.Shared.Next(300, 901));
+            {
+                int delay = RandomDelay(minDelayMs, maxDelayMs);
+                if (delay > 0)
+                    Thread.Sleep(delay);
+            }
         }
+    }
+
+    private static int RandomDelay(int min, int max)
+    {
+        min = Math.Max(0, min);
+        max = Math.Max(min, max);
+        return min == max ? min : Random.Shared.Next(min, max + 1);
     }
 
     private static void SendKeyGlobal(ushort virtualKey, bool keyDown)

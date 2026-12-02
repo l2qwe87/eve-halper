@@ -1,0 +1,83 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="EveHalper.Host.SettingsWindow"
+        Title="Настройки"
+        Width="400"
+        Height="470"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="16" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+        <TextBlock Text="Масштаб основного окна" FontWeight="SemiBold" />
+        <Grid Grid.Row="1" ColumnDefinitions="*,60" Margin="0,6,0,16">
+            <Slider x:Name="MainScaleSlider"
+                    Minimum="0.5"
+                    Maximum="2"
+                    TickFrequency="0.05"
+                    IsSnapToTickEnabled="True"
+                    ValueChanged="OnMainScaleValueChanged" />
+            <TextBlock x:Name="MainScaleText"
+                       Grid.Column="1"
+                       VerticalAlignment="Center"
+                       TextAlignment="Right" />
+        </Grid>
+
+        <TextBlock Grid.Row="2" Text="Масштаб оверлея" FontWeight="SemiBold" />
+        <Grid Grid.Row="3" ColumnDefinitions="*,60" Margin="0,6,0,20">
+            <Slider x:Name="OverlayScaleSlider"
+                    Minimum="0.5"
+                    Maximum="2"
+                    TickFrequency="0.05"
+                    IsSnapToTickEnabled="True"
+                    ValueChanged="OnOverlayScaleValueChanged" />
+            <TextBlock x:Name="OverlayScaleText"
+                       Grid.Column="1"
+                       VerticalAlignment="Center"
+                       TextAlignment="Right" />
+        </Grid>
+
+        <TextBlock Grid.Row="4" Text="Задержка между нажатиями клавиш, мс" FontWeight="SemiBold" />
+        <Grid Grid.Row="5" ColumnDefinitions="Auto,*,Auto,*" Margin="0,6,0,16">
+            <TextBlock Text="от" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <NumericUpDown x:Name="KeyDelayMinBox"
+                           Grid.Column="1"
+                           Minimum="0"
+                           Maximum="10000"
+                           Increment="50"
+                           FormatString="0"
+                           ValueChanged="OnKeyDelayChanged" />
+            <TextBlock Grid.Column="2" Text="до" VerticalAlignment="Center" Margin="12,0,8,0" />
+            <NumericUpDown x:Name="KeyDelayMaxBox"
+                           Grid.Column="3"
+                           Minimum="0"
+                           Maximum="10000"
+                           Increment="50"
+                           FormatString="0"
+                           ValueChanged="OnKeyDelayChanged" />
+        </Grid>
+
+        <TextBlock Grid.Row="6" Text="Задержка между переключениями окон, мс" FontWeight="SemiBold" />
+        <Grid Grid.Row="7" ColumnDefinitions="Auto,*,Auto,*" Margin="0,6,0,0">
+            <TextBlock Text="от" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <NumericUpDown x:Name="WindowDelayMinBox"
+                           Grid.Column="1"
+                           Minimum="0"
+                           Maximum="10000"
+                           Increment="50"
+                           FormatString="0"
+                           ValueChanged="OnWindowDelayChanged" />
+            <TextBlock Grid.Column="2" Text="до" VerticalAlignment="Center" Margin="12,0,8,0" />
+            <NumericUpDown x:Name="WindowDelayMaxBox"
+                           Grid.Column="3"
+                           Minimum="0"
+                           Maximum="10000"
+                           Increment="50"
+                           FormatString="0"
+                           ValueChanged="OnWindowDelayChanged" />
+        </Grid>
+
+        <TextBlock Grid.Row="8"
+                   Margin="0,20,0,0"
+                   Foreground="Gray"
+                   TextWrapping="Wrap"
+                   Text="Изменения применяются сразу и сохраняются автоматически." />
+    </Grid>
+</Window>

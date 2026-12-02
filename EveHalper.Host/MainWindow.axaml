@@ -5,8 +5,10 @@
         Width="460"
         Height="760"
         WindowStartupLocation="CenterScreen">
-    <Grid Margin="16" RowDefinitions="Auto,Auto,*,Auto,*,Auto">
-        <Grid ColumnDefinitions="*,Auto">
+    <LayoutTransformControl x:Name="ScaleHost">
+        <Border Padding="16">
+        <Grid RowDefinitions="Auto,Auto,*,Auto,*,Auto">
+        <Grid ColumnDefinitions="*,Auto,Auto">
             <Button x:Name="RefreshButton"
                     Content="Найти окна EVE Online"
                     HorizontalAlignment="Stretch"
@@ -15,6 +17,10 @@
                     Margin="8,0,0,0"
                     Content="Оверлей сценариев"
                     Click="OnOpenOverlayClick" />
+            <Button Grid.Column="2"
+                    Margin="8,0,0,0"
+                    Content="Настройки"
+                    Click="OnOpenSettingsClick" />
         </Grid>
 
         <TextBlock x:Name="StatusText"
@@ -98,5 +104,7 @@
                    Margin="0,8,0,0"
                    TextWrapping="Wrap"
                    Foreground="Gray" />
-    </Grid>
+        </Grid>
+        </Border>
+    </LayoutTransformControl>
 </Window>

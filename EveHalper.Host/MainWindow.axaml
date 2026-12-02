@@ -6,10 +6,16 @@
         Height="760"
         WindowStartupLocation="CenterScreen">
     <Grid Margin="16" RowDefinitions="Auto,Auto,*,Auto,*,Auto">
-        <Button x:Name="RefreshButton"
-                Content="Найти окна EVE Online"
-                HorizontalAlignment="Stretch"
-                Click="OnRefreshClick" />
+        <Grid ColumnDefinitions="*,Auto">
+            <Button x:Name="RefreshButton"
+                    Content="Найти окна EVE Online"
+                    HorizontalAlignment="Stretch"
+                    Click="OnRefreshClick" />
+            <Button Grid.Column="1"
+                    Margin="8,0,0,0"
+                    Content="Оверлей сценариев"
+                    Click="OnOpenOverlayClick" />
+        </Grid>
 
         <TextBlock x:Name="StatusText"
                    Grid.Row="1"

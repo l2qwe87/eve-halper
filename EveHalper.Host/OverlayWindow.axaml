@@ -1,0 +1,43 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="EveHalper.Host.OverlayWindow"
+        Title="Сценарии"
+        Width="320"
+        Height="480"
+        Topmost="True"
+        ShowActivated="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="Manual"
+        Background="#DD1E1E1E">
+    <Grid Margin="12" RowDefinitions="Auto,*,Auto">
+        <TextBlock Text="Сценарии"
+                   FontSize="16"
+                   FontWeight="SemiBold" />
+
+        <ScrollViewer Grid.Row="1" Margin="0,8,0,0">
+            <ItemsControl x:Name="ScenarioButtons">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Content="{Binding Name}"
+                                Margin="0,0,0,8"
+                                Padding="12,10"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Left"
+                                Click="OnScenarioButtonClick" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <Border Grid.Row="2"
+                Margin="0,8,0,0"
+                Padding="10"
+                Background="#33000000"
+                CornerRadius="4">
+            <TextBlock x:Name="StatusText"
+                       TextWrapping="Wrap"
+                       Foreground="#FFB0B0B0"
+                       Text="Выберите сценарий." />
+        </Border>
+    </Grid>
+</Window>

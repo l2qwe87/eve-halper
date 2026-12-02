@@ -11,6 +11,10 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<CharacterItem> _characters = new();
     private readonly ObservableCollection<Scenario> _scenarios = new();
     private Scenario? _editingScenario;
+    private OverlayWindow? _overlay;
+    private bool _isRunning;
+
+    public event Action<string>? ScenarioStatusChanged;
 
     public MainWindow()
     {
@@ -172,36 +176,71 @@ public partial class MainWindow : Window
             return;
         }
 
-        CharacterItem[] targets = _characters.Where(c => c.IsSelected).ToArray();
-        if (targets.Length == 0)
+        await RunScenarioAsync(scenario);
+    }
+
+    public async Task RunScenarioAsync(Scenario scenario)
+    {
+        if (_isRunning)
         {
-            ScenarioStatusText.Text = "Отметьте хотя бы одного персонажа.";
+            ReportRunStatus("Сценарий уже выполняется.");
             return;
         }
 
+        CharacterItem[] targets = _characters.Where(c => c.IsSelected).ToArray();
+        if (targets.Length == 0)
+        {
+            ReportRunStatus("Отметьте хотя бы одного персонажа.");
+            return;
+        }
+
+        _isRunning = true;
         RunButton.IsEnabled = false;
-        ScenarioStatusText.Text = $"Отправка «{scenario.Name}» в {targets.Length} окон...";
 
         try
         {
-            await Task.Run(() =>
-            {
-                for (int i = 0; i < targets.Length; i++)
-                {
-                    KeySender.SendSequence(targets[i].Handle, scenario.Keys);
+            ReportRunStatus($"Сценарий «{scenario.Name}»: подготовка ({targets.Length})...");
 
-                    // Пауза между персонажами: 500-1500 мс.
-                    if (i < targets.Length - 1)
-                        Thread.Sleep(Random.Shared.Next(500, 1501));
-                }
-            });
+            var progress = new Progress<ScenarioProgress>(p =>
+                ReportRunStatus(
+                    $"«{p.ScenarioName}»: {p.KeyToken} → {p.CharacterName} " +
+                    $"({p.CharacterIndex + 1}/{p.CharacterCount})"));
 
-            ScenarioStatusText.Text =
-                $"Сценарий «{scenario.Name}» отправлен в {targets.Length} окон.";
+            await ScenarioExecutor.RunAsync(scenario, targets, progress);
+
+            ReportRunStatus($"Сценарий «{scenario.Name}» выполнен для {targets.Length} персонажей.");
         }
         finally
         {
+            _isRunning = false;
             RunButton.IsEnabled = true;
         }
+    }
+
+    private void ReportRunStatus(string text)
+    {
+        ScenarioStatusText.Text = text;
+        ScenarioStatusChanged?.Invoke(text);
+    }
+
+    private void OnOpenOverlayClick(object? sender, RoutedEventArgs e)
+    {
+        if (_overlay is not null)
+            return;
+
+        _overlay = new OverlayWindow(_scenarios, RunScenarioAsync);
+        ScenarioStatusChanged += _overlay.SetStatus;
+        _overlay.Closed += OnOverlayClosed;
+        _overlay.Show();
+    }
+
+    private void OnOverlayClosed(object? sender, EventArgs e)
+    {
+        if (_overlay is not null)
+        {
+            ScenarioStatusChanged -= _overlay.SetStatus;
+        }
+
+        _overlay = null;
     }
 }

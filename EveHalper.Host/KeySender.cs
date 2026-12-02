@@ -43,10 +43,11 @@ public static class KeySender
             PostKey(hwnd, VK_CONTROL, keyDown: false, system: false, context: false);
     }
 
-    public static void SendSequence(IntPtr hwnd, IReadOnlyList<EveKey> keys)
+    public static void SendSequence(IntPtr hwnd, IReadOnlyList<EveKey> keys, Action<int, EveKey>? onKey = null)
     {
         for (int i = 0; i < keys.Count; i++)
         {
+            onKey?.Invoke(i, keys[i]);
             SendBackground(hwnd, keys[i]);
 
             // Пауза между нажатиями внутри сценария: 300-900 мс.

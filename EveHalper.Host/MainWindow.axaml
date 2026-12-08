@@ -31,11 +31,31 @@
                    Text="Нажмите кнопку, чтобы найти запущенные клиенты." />
 
         <DockPanel Grid.Row="2" Margin="0,12,0,0">
-            <TextBlock DockPanel.Dock="Top"
-                       Margin="0,0,0,6"
-                       FontWeight="SemiBold"
-                       Text="Персонажи" />
-            <ListBox x:Name="CharactersList">
+            <Grid DockPanel.Dock="Top"
+                  Margin="0,0,0,6"
+                  ColumnDefinitions="*,Auto,Auto">
+                <TextBlock VerticalAlignment="Center"
+                           FontWeight="SemiBold"
+                           Text="Персонажи" />
+                <Button x:Name="MoveCharacterUpButton"
+                        Grid.Column="1"
+                        Width="32"
+                        Margin="8,0,0,0"
+                        Content="↑"
+                        IsEnabled="False"
+                        ToolTip.Tip="Переместить выше"
+                        Click="OnMoveCharacterUpClick" />
+                <Button x:Name="MoveCharacterDownButton"
+                        Grid.Column="2"
+                        Width="32"
+                        Margin="4,0,0,0"
+                        Content="↓"
+                        IsEnabled="False"
+                        ToolTip.Tip="Переместить ниже"
+                        Click="OnMoveCharacterDownClick" />
+            </Grid>
+            <ListBox x:Name="CharactersList"
+                     SelectionChanged="OnCharactersSelectionChanged">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <CheckBox Content="{Binding Name}"

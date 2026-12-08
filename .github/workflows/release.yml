@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    env:
+      RELEASE_VERSION: 1.0.${{ github.run_number }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Build release
+        shell: pwsh
+        run: ./build-release.ps1 -Runtime win-x64 -Version $env:RELEASE_VERSION
+
+      - name: Package release
+        shell: pwsh
+        run: |
+          $tag = "v$env:RELEASE_VERSION"
+          $zip = "EveHalper-$tag-win-x64.zip"
+          Compress-Archive -Path "artifacts/release-win-x64/*" -DestinationPath $zip -CompressionLevel Optimal -Force
+          Add-Content -Path $env:GITHUB_ENV -Value "TAG_NAME=$tag"
+          Add-Content -Path $env:GITHUB_ENV -Value "ZIP_PATH=$zip"
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = $env:TAG_NAME
+          $zip = $env:ZIP_PATH
+
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+              gh release upload $tag $zip --clobber
+          }
+          else {
+              gh release create $tag $zip `
+                  --target "${{ github.sha }}" `
+                  --title "EveHalper $tag" `
+                  --generate-notes `
+                  --latest
+          }

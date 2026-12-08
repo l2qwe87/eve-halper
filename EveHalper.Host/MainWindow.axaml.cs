@@ -68,16 +68,80 @@ public partial class MainWindow : Window
 
     private void OnRefreshClick(object? sender, RoutedEventArgs e)
     {
+        var windows = EveHelper.FindAllEveWindows().ToList();
+        var previousOrder = _characters.Select(c => c.Name).ToList();
+        var selectedNames = _characters
+            .Where(c => c.IsSelected)
+            .Select(c => c.Name)
+            .ToHashSet();
+
         _characters.Clear();
 
-        foreach (var window in EveHelper.FindAllEveWindows())
+        foreach (string name in previousOrder)
         {
-            _characters.Add(new CharacterItem(window.CharacterName, window.Handle));
+            EveWindowInfo? window = windows.FirstOrDefault(w => w.CharacterName == name);
+            if (window is null)
+                continue;
+
+            windows.Remove(window);
+            _characters.Add(new CharacterItem(window.CharacterName, window.Handle)
+            {
+                IsSelected = selectedNames.Contains(name)
+            });
         }
+
+        foreach (EveWindowInfo window in windows)
+        {
+            _characters.Add(new CharacterItem(window.CharacterName, window.Handle)
+            {
+                IsSelected = selectedNames.Contains(window.CharacterName)
+            });
+        }
+
+        UpdateCharacterMoveButtons();
 
         StatusText.Text = _characters.Count == 0
             ? "Окна EVE Online не найдены."
             : $"Найдено персонажей: {_characters.Count}";
+    }
+
+    private void OnCharactersSelectionChanged(object? sender, SelectionChangedEventArgs e) =>
+        UpdateCharacterMoveButtons();
+
+    private void OnMoveCharacterUpClick(object? sender, RoutedEventArgs e) =>
+        MoveSelectedCharacter(-1);
+
+    private void OnMoveCharacterDownClick(object? sender, RoutedEventArgs e) =>
+        MoveSelectedCharacter(1);
+
+    private void MoveSelectedCharacter(int offset)
+    {
+        if (CharactersList.SelectedItem is not CharacterItem character)
+        {
+            StatusText.Text = "Выберите персонажа, чтобы изменить порядок.";
+            return;
+        }
+
+        int index = _characters.IndexOf(character);
+        int target = index + offset;
+        if (index < 0 || target < 0 || target >= _characters.Count)
+            return;
+
+        _characters.Move(index, target);
+        CharactersList.SelectedItem = character;
+        UpdateCharacterMoveButtons();
+
+        StatusText.Text = $"«{character.Name}»: позиция {target + 1} из {_characters.Count}.";
+    }
+
+    private void UpdateCharacterMoveButtons()
+    {
+        int index = CharactersList.SelectedItem is CharacterItem character
+            ? _characters.IndexOf(character)
+            : -1;
+
+        MoveCharacterUpButton.IsEnabled = index > 0;
+        MoveCharacterDownButton.IsEnabled = index >= 0 && index < _characters.Count - 1;
     }
 
     private void OnAddScenarioClick(object? sender, RoutedEventArgs e)

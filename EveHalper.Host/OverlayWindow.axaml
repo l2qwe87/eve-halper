@@ -7,6 +7,7 @@
         Topmost="True"
         ShowActivated="False"
         ShowInTaskbar="False"
+        Icon="/Assets/app.png"
         WindowStartupLocation="Manual"
         Background="#DD1E1E1E">
     <LayoutTransformControl x:Name="ScaleHost">

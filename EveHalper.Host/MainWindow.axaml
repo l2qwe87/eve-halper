@@ -4,6 +4,7 @@
         Title="EVE Helper"
         Width="460"
         Height="760"
+        Icon="/Assets/app.png"
         WindowStartupLocation="CenterScreen">
     <LayoutTransformControl x:Name="ScaleHost">
         <Border Padding="16">

@@ -4,7 +4,9 @@ param(
     [ValidateSet("win-x64", "win-x86", "win-arm64")]
     [string]$Runtime = "win-x64",
     [switch]$FrameworkDependent,
-    [switch]$SingleFile,
+    [switch]$MultiFile,
+    [switch]$NoTrim,
+    [switch]$NoCompression,
     [string]$Version,
     [string]$OutputPath
 )
@@ -30,21 +32,38 @@ if (Test-Path -LiteralPath $OutputPath) {
     Remove-Item -LiteralPath $OutputPath -Recurse -Force
 }
 
-$selfContained = (-not $FrameworkDependent).ToString().ToLowerInvariant()
+$selfContained = -not $FrameworkDependent
+$singleFile = -not $MultiFile
+$trimmed = $selfContained -and (-not $NoTrim)
+
 $publishArgs = @(
     "publish",
     $project,
     "--nologo",
     "-c", $Configuration,
     "-r", $Runtime,
-    "--self-contained", $selfContained,
-    "-o", $OutputPath
+    "--self-contained", $selfContained.ToString().ToLowerInvariant(),
+    "-o", $OutputPath,
+    "-p:PublishReadyToRun=false",
+    "-p:DebugType=None",
+    "-p:DebugSymbols=false"
 )
 
-if ($SingleFile) {
+if ($singleFile) {
     $publishArgs += "-p:PublishSingleFile=true"
     $publishArgs += "-p:IncludeNativeLibrariesForSelfExtract=true"
-    $publishArgs += "-p:EnableCompressionInSingleFile=true"
+
+    if (-not $NoCompression) {
+        $publishArgs += "-p:EnableCompressionInSingleFile=true"
+    }
+}
+
+if ($trimmed) {
+    $publishArgs += "-p:PublishTrimmed=true"
+    $publishArgs += "-p:TrimMode=partial"
+    $publishArgs += "-p:InvariantGlobalization=true"
+    $publishArgs += "-p:SatelliteResourceLanguages=en"
+    $publishArgs += "-p:UseSystemResourceKeys=true"
 }
 
 if (-not [string]::IsNullOrWhiteSpace($Version)) {
@@ -54,8 +73,9 @@ if (-not [string]::IsNullOrWhiteSpace($Version)) {
 Write-Host "Publishing $project" -ForegroundColor Cyan
 Write-Host "Configuration: $Configuration"
 Write-Host "Runtime:       $Runtime"
-Write-Host "Self-contained: $(-not $FrameworkDependent)"
-Write-Host "Single file:   $($SingleFile.IsPresent)"
+Write-Host "Self-contained: $selfContained"
+Write-Host "Single file:   $singleFile"
+Write-Host "Trimmed:       $trimmed"
 if (-not [string]::IsNullOrWhiteSpace($Version)) {
     Write-Host "Version:       $Version"
 }

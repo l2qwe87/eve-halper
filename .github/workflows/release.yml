@@ -33,14 +33,19 @@ jobs:
         shell: pwsh
         run: ./build-release.ps1 -Runtime win-x64 -Version $env:RELEASE_VERSION
 
-      - name: Package release
+      - name: Prepare release asset
         shell: pwsh
         run: |
           $tag = "v$env:RELEASE_VERSION"
-          $zip = "EveHalper-$tag-win-x64.zip"
-          Compress-Archive -Path "artifacts/release-win-x64/*" -DestinationPath $zip -CompressionLevel Optimal -Force
+          $exe = Get-ChildItem -Path "artifacts/release-win-x64" -Filter "EveHelper.exe" | Select-Object -First 1
+          if (-not $exe) {
+              throw "Published executable was not found."
+          }
+
+          $asset = "EveHelper.exe"
+          Copy-Item -LiteralPath $exe.FullName -Destination $asset -Force
           Add-Content -Path $env:GITHUB_ENV -Value "TAG_NAME=$tag"
-          Add-Content -Path $env:GITHUB_ENV -Value "ZIP_PATH=$zip"
+          Add-Content -Path $env:GITHUB_ENV -Value "ASSET_PATH=$asset"
 
       - name: Create GitHub Release
         shell: pwsh
@@ -48,14 +53,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $tag = $env:TAG_NAME
-          $zip = $env:ZIP_PATH
+          $asset = $env:ASSET_PATH
 
           gh release view $tag 2>$null
           if ($LASTEXITCODE -eq 0) {
-              gh release upload $tag $zip --clobber
+              gh release upload $tag $asset --clobber
           }
           else {
-              gh release create $tag $zip `
+              gh release create $tag $asset `
                   --target "${{ github.sha }}" `
                   --title "EveHalper $tag" `
                   --generate-notes `

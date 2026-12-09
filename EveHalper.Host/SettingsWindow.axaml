@@ -4,6 +4,7 @@
         Title="Настройки"
         Width="400"
         Height="470"
+        Icon="/Assets/app.png"
         WindowStartupLocation="CenterOwner">
     <Grid Margin="16" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
         <TextBlock Text="Масштаб основного окна" FontWeight="SemiBold" />

@@ -37,13 +37,13 @@ jobs:
         shell: pwsh
         run: |
           $tag = "v$env:RELEASE_VERSION"
-          $exe = Get-ChildItem -Path "artifacts/release-win-x64" -Filter "*.exe" | Select-Object -First 1
+          $exe = Get-ChildItem -Path "artifacts/release-win-x64" -Filter "EveHelper.exe" | Select-Object -First 1
           if (-not $exe) {
               throw "Published executable was not found."
           }
 
-          $asset = "EveHalper-$tag-win-x64.exe"
-          Copy-Item -LiteralPath $exe.FullName -Destination $asset
+          $asset = "EveHelper.exe"
+          Copy-Item -LiteralPath $exe.FullName -Destination $asset -Force
           Add-Content -Path $env:GITHUB_ENV -Value "TAG_NAME=$tag"
           Add-Content -Path $env:GITHUB_ENV -Value "ASSET_PATH=$asset"
 

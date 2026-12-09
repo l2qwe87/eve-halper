@@ -59,7 +59,7 @@ dotnet run --project EveHalper.Host/EveHalper.Host.csproj
 .\build-release.ps1
 ```
 
-Результат — один self-contained `.exe` в `artifacts/release-win-x64`. Установка .NET или другого ПО на целевой машине не требуется.
+Результат — один self-contained `EveHelper.exe` в `artifacts/release-win-x64`. Установка .NET или другого ПО на целевой машине не требуется.
 
 Полезные параметры релизной сборки:
 
@@ -83,12 +83,12 @@ dotnet run --project EveHalper.Host/EveHalper.Host.csproj
 - workflow: `.github/workflows/release.yml`;
 - запуск: каждый `push` в `main`, включая merge PR, а также вручную через `workflow_dispatch`;
 - версия: `v1.0.<github.run_number>`;
-- в GitHub Release прикладывается один self-contained `.exe`;
+- в GitHub Release прикладывается один self-contained `EveHelper.exe`;
 - вручную создавать теги и релизы не нужно.
 
 Требования к релизу:
 
-- релиз должен оставаться одним `.exe`;
+- релиз должен оставаться одним `EveHelper.exe`;
 - сборка должна быть self-contained, чтобы не требовалась установка .NET;
 - не добавлять в релиз `.pdb`, zip-архивы и лишние файлы;
 - не отключать trimming/сжатие без причины — это заметно увеличивает размер.

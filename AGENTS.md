@@ -111,4 +111,5 @@ dotnet run --project EveHalper.Host/EveHalper.Host.csproj
 - UI-тексты писать на русском языке.
 - Не добавлять комментарии без необходимости.
 - Сохранять обратную совместимость с уже сохранёнными JSON-файлами сценариев и состояния окон.
+- Для JSON использовать source-generated `JsonSerializerContext`: trimming отключает reflection-based `System.Text.Json`.
 - Для Windows API использовать существующий подход через `DllImport` и `PostMessage`/`SendInput`.

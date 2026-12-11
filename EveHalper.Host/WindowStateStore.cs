@@ -50,18 +50,12 @@ public static class WindowStateStore
 
     private const double DefaultScale = 0.5;
 
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        WriteIndented = true,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-    };
-
-    private static WindowStateData _state = Load();
-
     public static string DirectoryPath { get; } =
         Path.Combine(AppContext.BaseDirectory, "WindowState");
 
     private static string FilePath => Path.Combine(DirectoryPath, "window-state.json");
+
+    private static WindowStateData _state = Load();
 
     public static double MainScale => ClampScale(_state.MainScale);
 
@@ -174,7 +168,7 @@ public static class WindowStateStore
             if (File.Exists(FilePath))
             {
                 string json = File.ReadAllText(FilePath);
-                data = JsonSerializer.Deserialize<WindowStateData>(json, JsonOptions) ?? new WindowStateData();
+                data = JsonSerializer.Deserialize(json, AppJsonContext.Default.WindowStateData) ?? new WindowStateData();
             }
             else
             {
@@ -238,7 +232,7 @@ public static class WindowStateStore
         try
         {
             Directory.CreateDirectory(DirectoryPath);
-            string json = JsonSerializer.Serialize(_state, JsonOptions);
+            string json = JsonSerializer.Serialize(_state, AppJsonContext.Default.WindowStateData);
             File.WriteAllText(FilePath, json);
         }
         catch

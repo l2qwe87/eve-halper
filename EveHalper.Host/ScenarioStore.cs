@@ -8,12 +8,6 @@ namespace EveHalper.Host;
 
 public static class ScenarioStore
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        WriteIndented = true,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-    };
-
     public static string DirectoryPath { get; } =
         Path.Combine(AppContext.BaseDirectory, "Scenarios");
 
@@ -32,7 +26,7 @@ public static class ScenarioStore
             try
             {
                 string json = File.ReadAllText(file);
-                ScenarioFile? data = JsonSerializer.Deserialize<ScenarioFile>(json, JsonOptions);
+                ScenarioFile? data = JsonSerializer.Deserialize(json, AppJsonContext.Default.ScenarioFile);
 
                 if (data is null ||
                     string.IsNullOrWhiteSpace(data.Name) ||
@@ -69,7 +63,7 @@ public static class ScenarioStore
             Keys = scenario.KeysText
         };
 
-        string json = JsonSerializer.Serialize(data, JsonOptions);
+        string json = JsonSerializer.Serialize(data, AppJsonContext.Default.ScenarioFile);
         File.WriteAllText(scenario.FilePath, json);
     }
 
@@ -103,11 +97,11 @@ public static class ScenarioStore
 
         return result;
     }
+}
 
-    private sealed class ScenarioFile
-    {
-        public string? Name { get; set; }
+internal sealed class ScenarioFile
+{
+    public string? Name { get; set; }
 
-        public string? Keys { get; set; }
-    }
+    public string? Keys { get; set; }
 }

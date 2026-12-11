@@ -51,6 +51,12 @@ Debug-сборка:
 dotnet build EveHalper.sln -c Debug --nologo
 ```
 
+Тесты:
+
+```powershell
+dotnet test EveHalper.sln -c Debug --nologo
+```
+
 Запуск:
 
 ```powershell
@@ -74,11 +80,18 @@ dotnet run --project EveHalper.Host/EveHalper.Host.csproj
 .\build-release.ps1 -FrameworkDependent
 ```
 
-Автотестов в проекте пока нет. После изменений обязательно:
+После изменений обязательно:
 
 1. Собрать проект без ошибок.
-2. Проверить запуск приложения.
-3. Для релизных изменений проверить, что публикуется один `.exe`.
+2. Запустить тесты.
+3. Проверить запуск приложения.
+4. Для релизных изменений проверить, что публикуется один `.exe`.
+
+## CI
+
+- workflow: `.github/workflows/ci.yml`;
+- запуск: каждый Pull Request и каждый `push` в `main`;
+- проверки: restore, build и `dotnet test` на `windows-latest`.
 
 ## Релизы
 

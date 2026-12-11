@@ -2,6 +2,8 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EveHalper.Host", "EveHalper.Host\EveHalper.Host.csproj", "{AA14D384-C436-441E-9BD1-71DCEB1E19B8}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EveHalper.Tests", "EveHalper.Tests\EveHalper.Tests.csproj", "{381BF26D-D045-4CA5-9762-69FC7C44D468}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -12,5 +14,12 @@ Global
 		{AA14D384-C436-441E-9BD1-71DCEB1E19B8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{AA14D384-C436-441E-9BD1-71DCEB1E19B8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{AA14D384-C436-441E-9BD1-71DCEB1E19B8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{381BF26D-D045-4CA5-9762-69FC7C44D468}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{381BF26D-D045-4CA5-9762-69FC7C44D468}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{381BF26D-D045-4CA5-9762-69FC7C44D468}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{381BF26D-D045-4CA5-9762-69FC7C44D468}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
 	EndGlobalSection
 EndGlobal

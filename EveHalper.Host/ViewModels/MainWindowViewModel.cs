@@ -331,29 +331,39 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         _runCancellation = cancellation;
         IsRunning = true;
 
+        bool completed = false;
+
         try
         {
             ReportRunStatus($"Сценарий «{scenario.Name}»: подготовка ({targets.Length})...");
 
             var progress = new Progress<ScenarioProgress>(p =>
+            {
+                if (completed) return;
+
                 ReportRunStatus(
                     $"«{p.ScenarioName}»: {p.KeyToken} → {p.CharacterName} " +
-                    $"({p.CharacterIndex + 1}/{p.CharacterCount})"));
+                    $"({p.CharacterIndex + 1}/{p.CharacterCount})");
+            });
 
             await _services.ScenarioRunner.RunAsync(scenario, targets, progress, cancellation.Token);
 
+            completed = true;
             ReportRunStatus($"Сценарий «{scenario.Name}» выполнен для {targets.Length} персонажей.");
         }
         catch (OperationCanceledException)
         {
+            completed = true;
             ReportRunStatus($"Сценарий «{scenario.Name}» остановлен.");
         }
         catch (Exception exception)
         {
+            completed = true;
             ReportRunStatus($"Ошибка выполнения сценария: {exception.Message}");
         }
         finally
         {
+            completed = true;
             _runCancellation = null;
             IsRunning = false;
         }

@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EveHalper.Host.Models;
 
-public sealed record EveKey(string Token, ushort VirtualKey, bool Ctrl, bool Alt);
+namespace EveHalper.Host.Services;
 
 /// <summary>
 /// Справочник допустимых клавиш и комбинаций для EVE Online:

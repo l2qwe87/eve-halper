@@ -1,6 +1,10 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="EveHalper.Host.MainWindow"
+        xmlns:vm="using:EveHalper.Host.ViewModels"
+        xmlns:models="using:EveHalper.Host.Models"
+        x:Class="EveHalper.Host.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        x:CompileBindings="True"
         Title="EVE Helper"
         Width="460"
         Height="760"
@@ -10,8 +14,7 @@
         <Border Padding="16">
         <Grid RowDefinitions="Auto,Auto,*,Auto,*,Auto">
         <Grid ColumnDefinitions="*,Auto,Auto">
-            <Button x:Name="RefreshButton"
-                    Content="Найти окна EVE Online"
+            <Button Content="Найти окна EVE Online"
                     HorizontalAlignment="Stretch"
                     Click="OnRefreshClick" />
             <Button Grid.Column="1"
@@ -24,12 +27,11 @@
                     Click="OnOpenSettingsClick" />
         </Grid>
 
-        <TextBlock x:Name="StatusText"
-                   Grid.Row="1"
+        <TextBlock Grid.Row="1"
                    Margin="0,12,0,0"
                    TextWrapping="Wrap"
                    Foreground="Gray"
-                   Text="Нажмите кнопку, чтобы найти запущенные клиенты." />
+                   Text="{Binding StatusText}" />
 
         <DockPanel Grid.Row="2" Margin="0,12,0,0">
             <Grid DockPanel.Dock="Top"
@@ -38,27 +40,25 @@
                 <TextBlock VerticalAlignment="Center"
                            FontWeight="SemiBold"
                            Text="Персонажи" />
-                <Button x:Name="MoveCharacterUpButton"
-                        Grid.Column="1"
+                <Button Grid.Column="1"
                         Width="32"
                         Margin="8,0,0,0"
                         Content="↑"
-                        IsEnabled="False"
+                        IsEnabled="{Binding CanMoveUp}"
                         ToolTip.Tip="Переместить выше"
                         Click="OnMoveCharacterUpClick" />
-                <Button x:Name="MoveCharacterDownButton"
-                        Grid.Column="2"
+                <Button Grid.Column="2"
                         Width="32"
                         Margin="4,0,0,0"
                         Content="↓"
-                        IsEnabled="False"
+                        IsEnabled="{Binding CanMoveDown}"
                         ToolTip.Tip="Переместить ниже"
                         Click="OnMoveCharacterDownClick" />
             </Grid>
-            <ListBox x:Name="CharactersList"
-                     SelectionChanged="OnCharactersSelectionChanged">
+            <ListBox ItemsSource="{Binding Characters}"
+                     SelectedItem="{Binding SelectedCharacter, Mode=TwoWay}">
                 <ListBox.ItemTemplate>
-                    <DataTemplate>
+                    <DataTemplate x:DataType="vm:CharacterItem">
                         <CheckBox Content="{Binding Name}"
                                   IsChecked="{Binding IsSelected, Mode=TwoWay}" />
                     </DataTemplate>
@@ -68,20 +68,20 @@
 
         <StackPanel Grid.Row="3" Margin="0,16,0,0" Spacing="8">
             <TextBlock FontWeight="SemiBold" Text="Новый сценарий" />
-            <TextBox x:Name="ScenarioNameBox" Watermark="Название сценария" />
-            <TextBox x:Name="ScenarioKeysBox" Watermark="Клавиши, например: F1 F2 Alt-F3 Ctrl-F4" />
+            <TextBox Text="{Binding ScenarioName, Mode=TwoWay}"
+                     Watermark="Название сценария" />
+            <TextBox Text="{Binding ScenarioKeys, Mode=TwoWay}"
+                     Watermark="Клавиши, например: F1 F2 Alt-F3 Ctrl-F4" />
             <TextBlock FontSize="11"
                        Foreground="Gray"
                        TextWrapping="Wrap"
                        Text="Допустимые клавиши: F1-F8, Alt-F1..Alt-F8, Ctrl-F1..Ctrl-F8. Указывайте через пробел." />
-            <Button x:Name="AddScenarioButton"
-                    Content="Добавить сценарий"
+            <Button Content="{Binding AddScenarioButtonText}"
                     HorizontalAlignment="Stretch"
                     Click="OnAddScenarioClick" />
-            <Button x:Name="CancelEditButton"
-                    Content="Отмена редактирования"
+            <Button Content="Отмена редактирования"
                     HorizontalAlignment="Stretch"
-                    IsVisible="False"
+                    IsVisible="{Binding IsEditingScenario}"
                     Click="OnCancelEditClick" />
         </StackPanel>
 
@@ -103,14 +103,19 @@
                             HorizontalAlignment="Stretch"
                             Click="OnDeleteScenarioClick" />
                 </Grid>
-                <Button x:Name="RunButton"
-                        Content="Запустить выбранный сценарий"
+                <Button Content="Запустить выбранный сценарий"
                         HorizontalAlignment="Stretch"
+                        IsEnabled="{Binding CanRun}"
                         Click="OnRunScenarioClick" />
+                <Button Content="Остановить выполнение"
+                        HorizontalAlignment="Stretch"
+                        IsVisible="{Binding IsRunning}"
+                        Click="OnStopScenarioClick" />
             </StackPanel>
-            <ListBox x:Name="ScenariosList">
+            <ListBox ItemsSource="{Binding Scenarios}"
+                     SelectedItem="{Binding SelectedScenario, Mode=TwoWay}">
                 <ListBox.ItemTemplate>
-                    <DataTemplate>
+                    <DataTemplate x:DataType="models:Scenario">
                         <StackPanel>
                             <TextBlock FontWeight="SemiBold" Text="{Binding Name}" />
                             <TextBlock FontSize="11" Foreground="Gray" Text="{Binding KeysText}" />
@@ -120,11 +125,11 @@
             </ListBox>
         </DockPanel>
 
-        <TextBlock x:Name="ScenarioStatusText"
-                   Grid.Row="5"
+        <TextBlock Grid.Row="5"
                    Margin="0,8,0,0"
                    TextWrapping="Wrap"
-                   Foreground="Gray" />
+                   Foreground="Gray"
+                   Text="{Binding ScenarioStatusText}" />
         </Grid>
         </Border>
     </LayoutTransformControl>

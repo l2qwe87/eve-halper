@@ -1,55 +1,51 @@
 using System;
 using System.Collections.ObjectModel;
-using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
+using EveHalper.Host.Interop;
+using EveHalper.Host.Models;
+using EveHalper.Host.Persistence;
 
-namespace EveHalper.Host;
+namespace EveHalper.Host.Views;
 
 public partial class OverlayWindow : Window
 {
-    private const int GWL_EXSTYLE = -20;
-    private const long WS_EX_NOACTIVATE = 0x08000000L;
-    private const long WS_EX_TOOLWINDOW = 0x00000080L;
-
-    [DllImport("user32.dll")]
-    private static extern IntPtr GetForegroundWindow();
-
-    [DllImport("user32.dll")]
-    private static extern bool SetForegroundWindow(IntPtr hWnd);
-
-    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW", SetLastError = true)]
-    private static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int nIndex);
-
-    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW", SetLastError = true)]
-    private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
-
     private readonly Func<Scenario, Task> _runScenario;
     private readonly DispatcherTimer _foregroundTimer;
+    private readonly WindowStateStore _stateStore;
     private readonly bool _hasSavedPlacement;
     private IntPtr _hwnd;
     private IntPtr _lastForeground;
     private double _overlayScale = 1.0;
 
     public OverlayWindow()
-        : this(new ObservableCollection<Scenario>(), static _ => Task.CompletedTask)
+        : this(
+            new WindowStateStore(new AppPaths(AppContext.BaseDirectory)),
+            new ObservableCollection<Scenario>(),
+            static _ => Task.CompletedTask)
     {
     }
 
-    public OverlayWindow(ObservableCollection<Scenario> scenarios, Func<Scenario, Task> runScenario)
+    public OverlayWindow(
+        WindowStateStore stateStore,
+        ObservableCollection<Scenario> scenarios,
+        Func<Scenario, Task> runScenario)
     {
+        _stateStore = stateStore;
         InitializeComponent();
-        _hasSavedPlacement = WindowStateStore.Apply(
+
+        _hasSavedPlacement = stateStore.Apply(
             this,
-            WindowStateStore.Overlay,
-            AppSettingsStore.OverlayScale,
+            stateStore.Overlay,
+            stateStore.OverlayScale,
             baseWidth: 320,
             baseHeight: 480);
-        ApplyScale(AppSettingsStore.OverlayScale, resizeWindow: !_hasSavedPlacement);
+
+        ApplyScale(stateStore.OverlayScale, resizeWindow: !_hasSavedPlacement);
         _runScenario = runScenario;
         ScenarioButtons.ItemsSource = scenarios;
 
@@ -98,7 +94,7 @@ public partial class OverlayWindow : Window
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {
-        WindowStateStore.SaveOverlay(this, _overlayScale);
+        _stateStore.SaveOverlay(this, _overlayScale);
         base.OnClosing(e);
     }
 
@@ -121,9 +117,9 @@ public partial class OverlayWindow : Window
     {
         if (_hwnd == IntPtr.Zero) return;
 
-        IntPtr style = GetWindowLongPtr(_hwnd, GWL_EXSTYLE);
-        long newStyle = style.ToInt64() | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW;
-        SetWindowLongPtr(_hwnd, GWL_EXSTYLE, new IntPtr(newStyle));
+        IntPtr style = NativeMethods.GetWindowLongPtr(_hwnd, NativeMethods.GWL_EXSTYLE);
+        long newStyle = style.ToInt64() | NativeMethods.WS_EX_NOACTIVATE | NativeMethods.WS_EX_TOOLWINDOW;
+        NativeMethods.SetWindowLongPtr(_hwnd, NativeMethods.GWL_EXSTYLE, new IntPtr(newStyle));
     }
 
     private void PositionNearRight()
@@ -142,7 +138,7 @@ public partial class OverlayWindow : Window
 
     private void RememberForeground()
     {
-        IntPtr foreground = GetForegroundWindow();
+        IntPtr foreground = NativeMethods.GetForegroundWindow();
         if (foreground != IntPtr.Zero && foreground != _hwnd)
             _lastForeground = foreground;
     }
@@ -150,6 +146,6 @@ public partial class OverlayWindow : Window
     private void RestoreForeground()
     {
         if (_lastForeground != IntPtr.Zero && _lastForeground != _hwnd)
-            SetForegroundWindow(_lastForeground);
+            NativeMethods.SetForegroundWindow(_lastForeground);
     }
 }

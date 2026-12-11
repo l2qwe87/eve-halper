@@ -9,6 +9,9 @@
         <AssemblyName>EveHelper</AssemblyName>
         <RootNamespace>EveHalper.Host</RootNamespace>
         <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+        <EnableNETAnalyzers>true</EnableNETAnalyzers>
+        <AnalysisLevel>latest</AnalysisLevel>
+        <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     </PropertyGroup>
 
     <ItemGroup>

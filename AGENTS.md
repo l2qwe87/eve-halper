@@ -24,15 +24,19 @@ EveHalper — Windows-приложение для управления неск�
 
 Основные файлы:
 
-- `EveHalper.Host/MainWindow.*` — главное окно, персонажи, сценарии, запуск;
-- `EveHalper.Host/OverlayWindow.*` — оверлей и статус выполнения;
-- `EveHalper.Host/SettingsWindow.*` — настройки масштаба и задержек;
-- `EveHalper.Host/EveHelper.cs` — поиск окон EVE Online;
-- `EveHalper.Host/KeyCatalog.cs` — допустимые клавиши и их разбор;
-- `EveHalper.Host/KeySender.cs` — отправка клавиш в окна;
-- `EveHalper.Host/ScenarioExecutor.cs` — последовательное выполнение сценариев;
-- `EveHalper.Host/ScenarioStore.cs` — хранение сценариев в JSON;
-- `EveHalper.Host/WindowStateStore.cs` — положение/размер окон, масштаб и задержки.
+- `EveHalper.Host/Views/MainWindow.*` — главное окно, персонажи, сценарии, запуск;
+- `EveHalper.Host/Views/OverlayWindow.*` — оверлей и статус выполнения;
+- `EveHalper.Host/Views/SettingsWindow.*` — настройки масштаба и задержек;
+- `EveHalper.Host/ViewModels/MainWindowViewModel.cs` — состояние и команды главного окна;
+- `EveHalper.Host/Services/AppServices.cs` — сборка зависимостей приложения;
+- `EveHalper.Host/Services/EveWindowService.cs` — поиск окон EVE Online;
+- `EveHalper.Host/Services/KeyCatalog.cs` — допустимые клавиши и их разбор;
+- `EveHalper.Host/Services/KeySender.cs` — отправка клавиш в окна;
+- `EveHalper.Host/Services/ScenarioRunner.cs` — последовательное выполнение сценариев;
+- `EveHalper.Host/Persistence/AppPaths.cs` — пути данных относительно `.exe`;
+- `EveHalper.Host/Persistence/ScenarioStore.cs` — хранение сценариев в JSON;
+- `EveHalper.Host/Persistence/WindowStateStore.cs` — положение/размер окон, масштаб и задержки;
+- `EveHalper.Host/Interop/NativeMethods.cs` — вызовы Windows API.
 
 Данные приложения:
 
@@ -112,4 +116,5 @@ dotnet run --project EveHalper.Host/EveHalper.Host.csproj
 - Не добавлять комментарии без необходимости.
 - Сохранять обратную совместимость с уже сохранёнными JSON-файлами сценариев и состояния окон.
 - Для JSON использовать source-generated `JsonSerializerContext`: trimming отключает reflection-based `System.Text.Json`.
+- В XAML включать compiled bindings через `x:CompileBindings="True"` и `x:DataType`, чтобы не тянуть reflection bindings в trimmed-сборку.
 - Для Windows API использовать существующий подход через `DllImport` и `PostMessage`/`SendInput`.

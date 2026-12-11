@@ -1,6 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="EveHalper.Host.SettingsWindow"
+        x:Class="EveHalper.Host.Views.SettingsWindow"
         Title="Настройки"
         Width="400"
         Height="470"

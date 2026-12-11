@@ -3,15 +3,23 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using EveHalper.Host.Models;
+using EveHalper.Host.Services;
 
-namespace EveHalper.Host;
+namespace EveHalper.Host.Persistence;
 
-public static class ScenarioStore
+public sealed class ScenarioStore
 {
-    public static string DirectoryPath { get; } =
-        Path.Combine(AppContext.BaseDirectory, "Scenarios");
+    private readonly AppPaths _paths;
 
-    public static IReadOnlyList<Scenario> Load(out string? warning)
+    public ScenarioStore(AppPaths paths)
+    {
+        _paths = paths;
+    }
+
+    public string DirectoryPath => _paths.ScenariosDirectory;
+
+    public IReadOnlyList<Scenario> Load(out string? warning)
     {
         var scenarios = new List<Scenario>();
         warning = null;
@@ -51,7 +59,7 @@ public static class ScenarioStore
         return scenarios;
     }
 
-    public static void Save(Scenario scenario)
+    public void Save(Scenario scenario)
     {
         Directory.CreateDirectory(DirectoryPath);
 
@@ -67,13 +75,13 @@ public static class ScenarioStore
         File.WriteAllText(scenario.FilePath, json);
     }
 
-    public static void Delete(Scenario scenario)
+    public void Delete(Scenario scenario)
     {
         if (!string.IsNullOrWhiteSpace(scenario.FilePath) && File.Exists(scenario.FilePath))
             File.Delete(scenario.FilePath);
     }
 
-    private static string CreateFilePath(string name)
+    private string CreateFilePath(string name)
     {
         string baseName = SanitizeFileName(name);
         string path = Path.Combine(DirectoryPath, baseName + ".json");
@@ -97,11 +105,4 @@ public static class ScenarioStore
 
         return result;
     }
-}
-
-internal sealed class ScenarioFile
-{
-    public string? Name { get; set; }
-
-    public string? Keys { get; set; }
 }

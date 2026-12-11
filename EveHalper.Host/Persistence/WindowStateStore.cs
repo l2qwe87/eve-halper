@@ -3,42 +3,11 @@ using System.IO;
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
+using EveHalper.Host.Models;
 
-namespace EveHalper.Host;
+namespace EveHalper.Host.Persistence;
 
-public sealed class WindowPlacement
-{
-    public int X { get; set; }
-
-    public int Y { get; set; }
-
-    public double Width { get; set; }
-
-    public double Height { get; set; }
-
-    public double Scale { get; set; }
-}
-
-public sealed class WindowStateData
-{
-    public double MainScale { get; set; }
-
-    public double OverlayScale { get; set; }
-
-    public int? KeyDelayMin { get; set; }
-
-    public int? KeyDelayMax { get; set; }
-
-    public int? WindowDelayMin { get; set; }
-
-    public int? WindowDelayMax { get; set; }
-
-    public WindowPlacement? Main { get; set; }
-
-    public WindowPlacement? Overlay { get; set; }
-}
-
-public static class WindowStateStore
+public sealed class WindowStateStore
 {
     public const double MinScale = 0.5;
     public const double MaxScale = 2.0;
@@ -50,56 +19,62 @@ public static class WindowStateStore
 
     private const double DefaultScale = 0.5;
 
-    public static string DirectoryPath { get; } =
-        Path.Combine(AppContext.BaseDirectory, "WindowState");
+    private readonly AppPaths _paths;
+    private WindowStateData _state;
 
-    private static string FilePath => Path.Combine(DirectoryPath, "window-state.json");
+    public WindowStateStore(AppPaths paths)
+    {
+        _paths = paths;
+        _state = Load();
+    }
 
-    private static WindowStateData _state = Load();
+    public string DirectoryPath => _paths.StateDirectory;
 
-    public static double MainScale => ClampScale(_state.MainScale);
+    private string FilePath => _paths.StateFilePath;
 
-    public static double OverlayScale => ClampScale(_state.OverlayScale);
+    public double MainScale => ClampScale(_state.MainScale);
 
-    public static int KeyDelayMin => ClampDelay(_state.KeyDelayMin ?? DefaultKeyDelayMin);
+    public double OverlayScale => ClampScale(_state.OverlayScale);
 
-    public static int KeyDelayMax => Math.Max(KeyDelayMin, ClampDelay(_state.KeyDelayMax ?? DefaultKeyDelayMax));
+    public int KeyDelayMin => ClampDelay(_state.KeyDelayMin ?? DefaultKeyDelayMin);
 
-    public static int WindowDelayMin => ClampDelay(_state.WindowDelayMin ?? DefaultWindowDelayMin);
+    public int KeyDelayMax => Math.Max(KeyDelayMin, ClampDelay(_state.KeyDelayMax ?? DefaultKeyDelayMax));
 
-    public static int WindowDelayMax => Math.Max(WindowDelayMin, ClampDelay(_state.WindowDelayMax ?? DefaultWindowDelayMax));
+    public int WindowDelayMin => ClampDelay(_state.WindowDelayMin ?? DefaultWindowDelayMin);
 
-    public static WindowPlacement? Main => _state.Main;
+    public int WindowDelayMax => Math.Max(WindowDelayMin, ClampDelay(_state.WindowDelayMax ?? DefaultWindowDelayMax));
 
-    public static WindowPlacement? Overlay => _state.Overlay;
+    public WindowPlacement? Main => _state.Main;
 
-    public static void SetMainScale(double value)
+    public WindowPlacement? Overlay => _state.Overlay;
+
+    public void SetMainScale(double value)
     {
         _state.MainScale = ClampScale(value);
         Persist();
     }
 
-    public static void SetOverlayScale(double value)
+    public void SetOverlayScale(double value)
     {
         _state.OverlayScale = ClampScale(value);
         Persist();
     }
 
-    public static void SetKeyDelayRange(int min, int max)
+    public void SetKeyDelayRange(int min, int max)
     {
         _state.KeyDelayMin = ClampDelay(min);
         _state.KeyDelayMax = Math.Max(_state.KeyDelayMin.Value, ClampDelay(max));
         Persist();
     }
 
-    public static void SetWindowDelayRange(int min, int max)
+    public void SetWindowDelayRange(int min, int max)
     {
         _state.WindowDelayMin = ClampDelay(min);
         _state.WindowDelayMax = Math.Max(_state.WindowDelayMin.Value, ClampDelay(max));
         Persist();
     }
 
-    public static bool Apply(
+    public bool Apply(
         Window window,
         WindowPlacement? placement,
         double scale,
@@ -129,14 +104,14 @@ public static class WindowStateStore
         return true;
     }
 
-    public static void SaveMain(Window window, double scale)
+    public void SaveMain(Window window, double scale)
     {
         _state.MainScale = ClampScale(scale);
         _state.Main = Capture(window, scale);
         Persist();
     }
 
-    public static void SaveOverlay(Window window, double scale)
+    public void SaveOverlay(Window window, double scale)
     {
         _state.OverlayScale = ClampScale(scale);
         _state.Overlay = Capture(window, scale);
@@ -159,7 +134,7 @@ public static class WindowStateStore
 
     private static int ClampDelay(int value) => Math.Max(0, value);
 
-    private static WindowStateData Load()
+    private WindowStateData Load()
     {
         try
         {
@@ -198,11 +173,11 @@ public static class WindowStateStore
         }
     }
 
-    private static (double Main, double Overlay) LoadLegacyScales()
+    private (double Main, double Overlay) LoadLegacyScales()
     {
         try
         {
-            string legacyPath = Path.Combine(AppContext.BaseDirectory, "Settings", "settings.json");
+            string legacyPath = _paths.LegacySettingsFilePath;
             if (!File.Exists(legacyPath))
                 return (0, 0);
 
@@ -227,7 +202,7 @@ public static class WindowStateStore
         }
     }
 
-    private static void Persist()
+    private void Persist()
     {
         try
         {

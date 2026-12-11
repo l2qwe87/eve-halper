@@ -1,36 +1,42 @@
 using System;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using EveHalper.Host.Persistence;
 
-namespace EveHalper.Host;
+namespace EveHalper.Host.Views;
 
 public partial class SettingsWindow : Window
 {
+    private readonly WindowStateStore _stateStore;
     private readonly Action<double> _mainScaleChanged;
     private readonly Action<double> _overlayScaleChanged;
     private bool _initializing = true;
 
     public SettingsWindow()
-        : this(AppSettingsStore.MainScale, AppSettingsStore.OverlayScale, static _ => { }, static _ => { })
+        : this(
+            new WindowStateStore(new AppPaths(AppContext.BaseDirectory)),
+            static _ => { },
+            static _ => { })
     {
     }
 
     public SettingsWindow(
-        double mainScale,
-        double overlayScale,
+        WindowStateStore stateStore,
         Action<double> mainScaleChanged,
         Action<double> overlayScaleChanged)
     {
-        InitializeComponent();
+        _stateStore = stateStore;
         _mainScaleChanged = mainScaleChanged;
         _overlayScaleChanged = overlayScaleChanged;
 
-        MainScaleSlider.Value = mainScale;
-        OverlayScaleSlider.Value = overlayScale;
-        KeyDelayMinBox.Value = AppSettingsStore.KeyDelayMin;
-        KeyDelayMaxBox.Value = AppSettingsStore.KeyDelayMax;
-        WindowDelayMinBox.Value = AppSettingsStore.WindowDelayMin;
-        WindowDelayMaxBox.Value = AppSettingsStore.WindowDelayMax;
+        InitializeComponent();
+
+        MainScaleSlider.Value = stateStore.MainScale;
+        OverlayScaleSlider.Value = stateStore.OverlayScale;
+        KeyDelayMinBox.Value = stateStore.KeyDelayMin;
+        KeyDelayMaxBox.Value = stateStore.KeyDelayMax;
+        WindowDelayMinBox.Value = stateStore.WindowDelayMin;
+        WindowDelayMaxBox.Value = stateStore.WindowDelayMax;
         UpdateLabels();
 
         _initializing = false;
@@ -65,15 +71,15 @@ public partial class SettingsWindow : Window
         if (_initializing || KeyDelayMinBox is null || KeyDelayMaxBox is null)
             return;
 
-        AppSettingsStore.SetKeyDelayRange(
+        _stateStore.SetKeyDelayRange(
             GetDelay(KeyDelayMinBox),
             GetDelay(KeyDelayMaxBox));
 
         SyncDelayBoxes(
             KeyDelayMinBox,
             KeyDelayMaxBox,
-            AppSettingsStore.KeyDelayMin,
-            AppSettingsStore.KeyDelayMax);
+            _stateStore.KeyDelayMin,
+            _stateStore.KeyDelayMax);
     }
 
     private void OnWindowDelayChanged(object? sender, NumericUpDownValueChangedEventArgs e)
@@ -81,15 +87,15 @@ public partial class SettingsWindow : Window
         if (_initializing || WindowDelayMinBox is null || WindowDelayMaxBox is null)
             return;
 
-        AppSettingsStore.SetWindowDelayRange(
+        _stateStore.SetWindowDelayRange(
             GetDelay(WindowDelayMinBox),
             GetDelay(WindowDelayMaxBox));
 
         SyncDelayBoxes(
             WindowDelayMinBox,
             WindowDelayMaxBox,
-            AppSettingsStore.WindowDelayMin,
-            AppSettingsStore.WindowDelayMax);
+            _stateStore.WindowDelayMin,
+            _stateStore.WindowDelayMax);
     }
 
     private static int GetDelay(NumericUpDown box) =>

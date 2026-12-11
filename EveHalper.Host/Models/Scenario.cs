@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace EveHalper.Host;
+namespace EveHalper.Host.Models;
 
 public sealed class Scenario
 {
